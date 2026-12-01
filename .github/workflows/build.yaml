@@ -10,13 +10,13 @@ defaults:
   run:
     shell: cmd
 env:
-  app_ver: '2026112352'
+  app_ver: '2026120100'
   force_rebuild: true
-  winsdk_ver: '10.0.26100.0'
+  winsdk_ver: '10.0.26100.9457'
   zlib_ver: '2.3.3'
   openssl_ver: '4.1.0'
   qt_ver: '6.12'
-  boost_ver: '1.92.0'
+  boost_ver: '1.93.0.beta1'
   vcvarsall: 'C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvarsall.bat'
   CFLAGS: '/nologo /O2 /Ot /Gw /bigobj /utf-8 /JMC- /GS /Gs /guard:cf /guard:ehcont /W0 /D NDEBUG /D _WIN32_WINNT=0x0A00'
   LDFLAGS: '/NOLOGO /Brepro /OPT:REF,ICF /DEBUG /RELEASE /DYNAMICBASE /HIGHENTROPYVA /LARGEADDRESSAWARE /NXCOMPAT /CETCOMPAT /GUARD:CF /GUARD:EHCONT'
@@ -40,7 +40,7 @@ jobs:
   build-zlib:
     name: Build zlib
     needs: delete-caches
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Cache zlib
         id: cache-zlib
@@ -75,7 +75,7 @@ jobs:
   build-openssl:
     name: Build OpenSSL
     needs: delete-caches
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Cache OpenSSL
         id: cache-openssl
@@ -115,7 +115,7 @@ jobs:
   build-qt:
     name: Build Qt
     needs: [build-zlib, build-openssl]
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Restore zlib
         uses: actions/cache@v6
@@ -174,7 +174,7 @@ jobs:
   build-boost:
     name: Build Boost
     needs: delete-caches
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Cache Boost
         id: cache-boost
@@ -202,7 +202,7 @@ jobs:
   build-libtorrent:
     name: Build libtorrent
     needs: [build-openssl, build-boost]
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Restore OpenSSL
         uses: actions/cache@v6
@@ -235,8 +235,8 @@ jobs:
         env:
           CC: ${{ env.CLANG }}
           CXX: ${{ env.CLANG }}
-          CFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3
-          CXXFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3
+          CFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D BOOST_MULTI_INDEX_ENABLE_MPL_SUPPORT
+          CXXFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D BOOST_MULTI_INDEX_ENABLE_MPL_SUPPORT
         run: |
           call "${{ env.vcvarsall }}" amd64 ${{ env.winsdk_ver }}
           cd libtorrent_source
@@ -252,7 +252,7 @@ jobs:
   build-qbittorrent:
     name: Build qBittorrent
     needs: [build-qt, build-libtorrent]
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - name: Restore zlib
         uses: actions/cache@v6
@@ -301,8 +301,8 @@ jobs:
         env:
           CC: ${{ env.CLANG }}
           CXX: ${{ env.CLANG }}
-          CFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D QT_NO_EXCEPTIONS /D QT_NO_DEBUG
-          CXXFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D QT_NO_EXCEPTIONS /D QT_NO_DEBUG
+          CFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D QT_NO_EXCEPTIONS /D QT_NO_DEBUG /D BOOST_MULTI_INDEX_ENABLE_MPL_SUPPORT
+          CXXFLAGS: ${{ env.CFLAGS }} ${{ env.CLANG_FLAGS }} /clang:-march=x86-64-v3 /D QT_NO_EXCEPTIONS /D QT_NO_DEBUG /D BOOST_MULTI_INDEX_ENABLE_MPL_SUPPORT
           LDFLAGS: ${{ env.LDFLAGS }} /MANIFEST:NO
         run: |
           call "${{ env.vcvarsall }}" amd64 ${{ env.winsdk_ver }}
