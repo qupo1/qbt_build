@@ -10,9 +10,9 @@ defaults:
   run:
     shell: cmd
 env:
-  app_ver: '2026120100'
+  app_ver: '2026120101'
   force_rebuild: true
-  winsdk_ver: '10.0.26100.9457'
+  winsdk_ver: '10.0.26100.0'
   zlib_ver: '2.3.3'
   openssl_ver: '4.1.0'
   qt_ver: '6.12'
